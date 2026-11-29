@@ -7,14 +7,26 @@ export default defineNuxtPlugin((nuxtApp) => {
   const router = useRouter()
   const isPreview = useIsPreview()
 
-  const { preview, ...query } = router.currentRoute.value.query
-  if (typeof preview === 'string' && preview) {
-    setPreviewToken(preview)
-    router.replace({ query })
-  }
+  // The router has not resolved the first route yet while plugins run, so read the real URL
+  const urlToken = new URLSearchParams(window.location.search).get('preview')
+  if (urlToken) setPreviewToken(urlToken)
 
   if (!getPreviewToken()) return
 
   isPreview.value = true
-  nuxtApp.hook('page:finish', () => refreshNuxtData())
+
+  // Not awaited: refreshNuxtData waits for hydration, and hydration waits for these hooks
+  const refreshData = () => {
+    void nuxtApp.runWithContext(() => refreshNuxtData())
+  }
+
+  onNuxtReady(() => {
+    if (urlToken) {
+      const query = { ...router.currentRoute.value.query }
+      delete query.preview
+      void router.replace({ query })
+    }
+    refreshData()
+  })
+  nuxtApp.hook('page:finish', refreshData)
 })

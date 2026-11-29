@@ -15,6 +15,10 @@ with the Jira key when there is one. Move it under a dated heading when it is me
   preview URL (`?preview=<token>`) refetches each page from the Preview API in the browser;
   the token is kept in `sessionStorage` and removed from the URL, and previewed pages are `noindex`.
 
+### Fixed
+
+- MC-2: The preview now reads the token from the real URL and no longer deadlocks while refreshing data during hydration.
+
 ### Changed
 
 - `CONTENTFUL_SPACE_ID` and `CONTENTFUL_ENVIRONMENT` are now public runtime config (the browser
