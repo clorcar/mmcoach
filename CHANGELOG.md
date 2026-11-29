@@ -17,7 +17,7 @@ with the Jira key when there is one. Move it under a dated heading when it is me
 
 ### Fixed
 
-- MC-2: The preview now reads the token from the real URL and no longer deadlocks while refreshing data during hydration.
+- MC-2: The preview now reads the token from the real URL and no longer deadlocks while refreshing data during hydration, and it fetches the data once.
 
 ### Changed
 

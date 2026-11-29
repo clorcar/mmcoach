@@ -4,11 +4,11 @@
  * its data from the Preview API, so drafts replace the prerendered content.
  */
 export default defineNuxtPlugin((nuxtApp) => {
-  const router = useRouter()
   const isPreview = useIsPreview()
 
   // The router has not resolved the first route yet while plugins run, so read the real URL
-  const urlToken = new URLSearchParams(window.location.search).get('preview')
+  const url = new URL(window.location.href)
+  const urlToken = url.searchParams.get('preview')
   if (urlToken) setPreviewToken(urlToken)
 
   if (!getPreviewToken()) return
@@ -22,11 +22,11 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   onNuxtReady(() => {
     if (urlToken) {
-      const query = { ...router.currentRoute.value.query }
-      delete query.preview
-      void router.replace({ query })
+      // Not router.replace: a navigation would trigger a second refresh
+      url.searchParams.delete('preview')
+      window.history.replaceState(window.history.state, '', url)
     }
     refreshData()
+    nuxtApp.hook('page:finish', refreshData)
   })
-  nuxtApp.hook('page:finish', refreshData)
 })
